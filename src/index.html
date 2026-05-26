@@ -18,7 +18,23 @@
         </p>
       </div>
       <div class="actions">
-        <button id="resetDefaults" type="button" class="secondary">Standardwerte laden</button>
+        <div class="preset-menu">
+          <button
+            id="resetDefaults"
+            type="button"
+            class="secondary menu-trigger"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="presetMenu"
+          >
+            Standardwerte laden
+          </button>
+          <div id="presetMenu" class="preset-dropdown" role="menu" hidden>
+            <p>Bewertungsgrundlage</p>
+            <button id="presetLzk" type="button" role="menuitem">LZK · 16 Punkte</button>
+            <button id="presetKlassenarbeit" type="button" role="menuitem">Klassenarbeit · 48 Punkte</button>
+          </div>
+        </div>
         <button id="addBand" type="button">Notenbereich hinzufuegen</button>
       </div>
     </header>
@@ -30,20 +46,20 @@
         <div class="field-grid">
           <label>
             <span>Maximale Punktzahl</span>
-            <input id="maxPoints" type="number" min="1" value="100" />
+            <input id="maxPoints" type="number" min="1" value="48" />
           </label>
           <label>
             <span>Erreichte Punkte</span>
-            <input id="achievedPoints" type="number" min="0" value="87" />
+            <input id="achievedPoints" type="number" min="0" value="48" />
           </label>
         </div>
 
         <label class="slider-row">
           <span>
             Punkte per Slider
-            <output id="pointsReadout">87 / 100</output>
+            <output id="pointsReadout">48 / 48</output>
           </span>
-          <input id="pointsSlider" type="range" min="0" max="100" step="1" value="87" />
+          <input id="pointsSlider" type="range" min="0" max="48" step="1" value="48" />
         </label>
 
         <fieldset class="rounding-panel">
@@ -67,15 +83,15 @@
         <div class="result-grid">
           <article class="result-card primary">
             <span>Ergebnis</span>
-            <strong id="gradeResult">-</strong>
+            <strong id="gradeResult">1</strong>
           </article>
           <article class="result-card">
             <span>Prozent</span>
-            <strong id="percentResult">0.00%</strong>
+            <strong id="percentResult">100.00%</strong>
           </article>
           <article class="result-card">
             <span>Punkte</span>
-            <strong id="pointsResult">0</strong>
+            <strong id="pointsResult">48</strong>
           </article>
         </div>
 

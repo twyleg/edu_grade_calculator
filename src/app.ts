@@ -12,12 +12,23 @@ interface SelfTest {
   pass: boolean;
 }
 
+type PresetId = "lzk" | "klassenarbeit";
+
+interface GradePreset {
+  id: PresetId;
+  name: string;
+  maxPoints: number;
+}
+
 interface Inputs {
   maxPoints: HTMLInputElement;
   achievedPoints: HTMLInputElement;
   pointsSlider: HTMLInputElement;
-  resetDefaults: HTMLButtonElement;
+  presetMenuButton: HTMLButtonElement;
+  presetMenu: HTMLElement;
   addBand: HTMLButtonElement;
+  presetLzk: HTMLButtonElement;
+  presetKlassenarbeit: HTMLButtonElement;
   roundingModes: NodeListOf<HTMLInputElement>;
 }
 
@@ -38,6 +49,11 @@ interface AppState {
   gradeBands: GradeBand[];
   nextId: number;
 }
+
+const gradePresets: GradePreset[] = [
+  { id: "lzk", name: "LZK", maxPoints: 16 },
+  { id: "klassenarbeit", name: "Klassenarbeit", maxPoints: 48 },
+];
 
 function getElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -61,8 +77,19 @@ function createDefaultGradeBands(): GradeBand[] {
     { id: "grade-3minus", label: "3-", minPercent: 60, maxPercent: 64 },
     { id: "grade-4plus", label: "4+", minPercent: 55, maxPercent: 59 },
     { id: "grade-4", label: "4", minPercent: 50, maxPercent: 54 },
-    { id: "grade-5", label: "5", minPercent: 0, maxPercent: 49 },
+    { id: "grade-5", label: "5", minPercent: 20, maxPercent: 49 },
+    { id: "grade-6", label: "6", minPercent: 0, maxPercent: 19 },
   ];
+}
+
+function findPreset(id: PresetId): GradePreset {
+  const preset = gradePresets.find((entry) => entry.id === id);
+
+  if (!preset) {
+    throw new Error(`Missing preset ${id}`);
+  }
+
+  return preset;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -178,6 +205,10 @@ function runSelfTests(): SelfTest[] {
     {
       name: "49% ergibt Note 5",
       pass: detectGrade(49, bands)?.label === "5",
+    },
+    {
+      name: "19% ergibt Note 6",
+      pass: detectGrade(19, bands)?.label === "6",
     },
     {
       name: "Mindestpunkte bei 95% von 37 mit Aufrunden sind 36",
@@ -301,6 +332,11 @@ function renderSelfTests(outputs: Outputs): void {
   });
 }
 
+function setPresetMenuOpen(inputs: Inputs, isOpen: boolean): void {
+  inputs.presetMenu.hidden = !isOpen;
+  inputs.presetMenuButton.setAttribute("aria-expanded", String(isOpen));
+}
+
 function render(state: AppState, inputs: Inputs, outputs: Outputs): void {
   const normalizedPoints = clamp(toNumber(state.achievedPoints, 0), 0, toNumber(state.maxPoints, 0));
   const percent = toNumber(state.maxPoints, 0) > 0 ? (normalizedPoints / toNumber(state.maxPoints, 0)) * 100 : 0;
@@ -329,8 +365,11 @@ function main(): void {
     maxPoints: getElement<HTMLInputElement>("maxPoints"),
     achievedPoints: getElement<HTMLInputElement>("achievedPoints"),
     pointsSlider: getElement<HTMLInputElement>("pointsSlider"),
-    resetDefaults: getElement<HTMLButtonElement>("resetDefaults"),
+    presetMenuButton: getElement<HTMLButtonElement>("resetDefaults"),
+    presetMenu: getElement("presetMenu"),
     addBand: getElement<HTMLButtonElement>("addBand"),
+    presetLzk: getElement<HTMLButtonElement>("presetLzk"),
+    presetKlassenarbeit: getElement<HTMLButtonElement>("presetKlassenarbeit"),
     roundingModes: document.querySelectorAll<HTMLInputElement>('input[name="roundingMode"]'),
   };
 
@@ -345,8 +384,8 @@ function main(): void {
   };
 
   let state: AppState = {
-    maxPoints: 100,
-    achievedPoints: 87,
+    maxPoints: findPreset("klassenarbeit").maxPoints,
+    achievedPoints: findPreset("klassenarbeit").maxPoints,
     roundingMode: "ceil",
     gradeBands: createDefaultGradeBands(),
     nextId: 1,
@@ -437,14 +476,44 @@ function main(): void {
     }));
   });
 
-  inputs.resetDefaults.addEventListener("click", () => {
-    setState(() => ({
-      maxPoints: 100,
-      achievedPoints: 87,
-      roundingMode: "ceil",
+  function applyPreset(id: PresetId): void {
+    const preset = findPreset(id);
+
+    setState((previous) => ({
+      ...previous,
+      maxPoints: preset.maxPoints,
+      achievedPoints: clamp(previous.achievedPoints, 0, preset.maxPoints),
       gradeBands: createDefaultGradeBands(),
       nextId: 1,
     }));
+
+    setPresetMenuOpen(inputs, false);
+  }
+
+  inputs.presetLzk.addEventListener("click", () => applyPreset("lzk"));
+  inputs.presetKlassenarbeit.addEventListener("click", () => applyPreset("klassenarbeit"));
+
+  inputs.presetMenuButton.addEventListener("click", () => {
+    setPresetMenuOpen(inputs, inputs.presetMenu.hidden);
+  });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+
+    if (
+      target instanceof Node &&
+      !inputs.presetMenu.contains(target) &&
+      !inputs.presetMenuButton.contains(target)
+    ) {
+      setPresetMenuOpen(inputs, false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      setPresetMenuOpen(inputs, false);
+      inputs.presetMenuButton.focus();
+    }
   });
 
   renderSelfTests(outputs);

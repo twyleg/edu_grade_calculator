@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notenrechner fuer Punktesysteme</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Web-App</p>
+        <h1>Notenrechner fuer Punktesysteme</h1>
+        <p class="intro">
+          Passe maximale Punktzahl und Notenbereiche flexibel an. Die Punkteintervalle
+          werden automatisch aus den Prozentgrenzen berechnet.
+        </p>
+      </div>
+      <div class="actions">
+        <button id="resetDefaults" type="button" class="secondary">Standardwerte laden</button>
+        <button id="addBand" type="button">Notenbereich hinzufuegen</button>
+      </div>
+    </header>
+
+    <section class="content-grid" aria-label="Notenrechner">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <h2 id="inputsHeading">Eingaben</h2>
+
+        <div class="field-grid">
+          <label>
+            <span>Maximale Punktzahl</span>
+            <input id="maxPoints" type="number" min="1" value="100" />
+          </label>
+          <label>
+            <span>Erreichte Punkte</span>
+            <input id="achievedPoints" type="number" min="0" value="87" />
+          </label>
+        </div>
+
+        <label class="slider-row">
+          <span>
+            Punkte per Slider
+            <output id="pointsReadout">87 / 100</output>
+          </span>
+          <input id="pointsSlider" type="range" min="0" max="100" step="1" value="87" />
+        </label>
+
+        <fieldset class="rounding-panel">
+          <legend>Rundung fuer Mindestpunkte aus Prozentwerten</legend>
+          <div class="segmented-control">
+            <label>
+              <input type="radio" name="roundingMode" value="ceil" checked />
+              <span>Aufrunden</span>
+            </label>
+            <label>
+              <input type="radio" name="roundingMode" value="round" />
+              <span>Kaufmaennisch</span>
+            </label>
+            <label>
+              <input type="radio" name="roundingMode" value="floor" />
+              <span>Abrunden</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="result-grid">
+          <article class="result-card primary">
+            <span>Ergebnis</span>
+            <strong id="gradeResult">-</strong>
+          </article>
+          <article class="result-card">
+            <span>Prozent</span>
+            <strong id="percentResult">0.00%</strong>
+          </article>
+          <article class="result-card">
+            <span>Punkte</span>
+            <strong id="pointsResult">0</strong>
+          </article>
+        </div>
+
+        <div id="validationPanel" class="validation-panel" role="status"></div>
+      </section>
+
+      <section class="panel table-panel" aria-labelledby="tableHeading">
+        <h2 id="tableHeading">Benotungstabelle</h2>
+        <div class="band-header" aria-hidden="true">
+          <span>Note</span>
+          <span>von %</span>
+          <span>bis %</span>
+          <span>Punkte</span>
+          <span></span>
+        </div>
+        <div id="bandsContainer" class="bands"></div>
+      </section>
+    </section>
+
+    <section class="panel tests-panel" aria-labelledby="testsHeading">
+      <h2 id="testsHeading">Selbsttests der Berechnungslogik</h2>
+      <p>Diese Pruefungen helfen dabei, Grenzwerte und Standardfaelle schnell sichtbar zu machen.</p>
+      <div id="selfTests" class="test-grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.ts"></script>
+</body>
+</html>
